@@ -95,32 +95,9 @@
     }
   });
 
+  // Скачивание выполняет сама ссылка: fetch к GitHub Releases блокируется CORS.
   $$('a[data-platform]').forEach(link => {
-    link.addEventListener('click', async event => {
-      event.preventDefault();
-      if (link.dataset.busy) return;
-      link.dataset.busy = 'true';
-      try {
-        const response = await fetch(link.href, { method: 'HEAD', cache: 'no-store' });
-        const contentType = response.headers.get('content-type') || '';
-        if (!response.ok || contentType.includes('text/html')) {
-          notify('Сборка пока не размещена на сайте. Загляни чуть позже.');
-          return;
-        }
-        const download = document.createElement('a');
-        download.href = link.href;
-        download.download = link.getAttribute('download') || link.getAttribute('href').split('/').pop();
-        document.body.append(download);
-        download.click();
-        download.remove();
-      } catch {
-        notify(location.protocol === 'file:'
-          ? 'Для скачивания открой сайт через сервер и добавь файлы сборок.'
-          : 'Не удалось проверить сборку. Проверь подключение и попробуй ещё раз.');
-      } finally {
-        delete link.dataset.busy;
-      }
-    });
+    link.addEventListener('click', () => notify('Начинаем загрузку MorriSound...'));
   });
 
   $$('[data-ios]').forEach(button => button.addEventListener('click', () => {
